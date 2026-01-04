@@ -1,0 +1,26 @@
+flowchart TB
+  __start__(__start__)
+  download_files(download_files)
+  upload_files(upload_files)
+  __end__(__end__)
+  __start__ --> download_files
+  download_files --> run_agent
+  run_agent --> upload_files
+  upload_files --> __end__
+  subgraph run_agent [run_agent]
+    direction LR
+    __start__(__start__)
+    model(model)
+    tools(tools)
+    ShellToolMiddleware.before_agent(ShellToolMiddleware.before_agent)
+    ShellToolMiddleware.after_agent(ShellToolMiddleware.after_agent)
+    __end__(__end__)
+    ShellToolMiddleware.before_agent --> model
+    __start__ --> ShellToolMiddleware.before_agent
+    model --> ShellToolMiddleware.after_agent
+    model --> model
+    model --> tools
+    tools --> ShellToolMiddleware.after_agent
+    tools --> model
+    ShellToolMiddleware.after_agent --> __end__
+  end

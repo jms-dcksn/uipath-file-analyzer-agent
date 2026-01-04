@@ -1,0 +1,11 @@
+[project]
+name = "file-analysis-agent"
+version = "0.0.2"
+description = "file-analysis-agent"
+authors = [{ name = "James Dickson", email = "james.dickson@uipath.com" }]
+dependencies = [
+    "openpyxl>=3.1.5",
+    "pandas>=2.3.3",
+    "uipath-langchain>=0.1.0",
+]
+requires-python = ">=3.11"

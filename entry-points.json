@@ -1,0 +1,222 @@
+{
+    "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
+    "$id": "entry-points.json",
+    "entryPoints": [
+        {
+            "filePath": "agent",
+            "uniqueId": "4f494d1d-6873-4d40-a642-3d7d1e4b20ed",
+            "type": "agent",
+            "input": {
+                "type": "object",
+                "properties": {
+                    "bucket_name": {
+                        "title": "Bucket Name",
+                        "type": "string"
+                    },
+                    "file_1_name": {
+                        "title": "File 1 Name",
+                        "type": "string"
+                    },
+                    "file_2_name": {
+                        "title": "File 2 Name",
+                        "type": "string"
+                    },
+                    "analysis_results_file_path": {
+                        "type": "string"
+                    },
+                    "analysis_diff_file_path": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "bucket_name",
+                    "file_1_name",
+                    "file_2_name"
+                ]
+            },
+            "output": {
+                "type": "object",
+                "properties": {
+                    "bucket_name": {
+                        "default": null,
+                        "title": "Bucket Name",
+                        "type": "string"
+                    },
+                    "analysis_diff_file_path": {
+                        "type": "string"
+                    },
+                    "analysis_results_file_path": {
+                        "type": "string"
+                    },
+                    "result_message": {
+                        "default": null,
+                        "title": "Result Message",
+                        "type": "string"
+                    }
+                },
+                "required": []
+            },
+            "graph": {
+                "nodes": [
+                    {
+                        "id": "__start__",
+                        "name": "__start__",
+                        "type": "__start__",
+                        "subgraph": null,
+                        "metadata": {}
+                    },
+                    {
+                        "id": "run_agent",
+                        "name": "run_agent",
+                        "type": "node",
+                        "subgraph": {
+                            "nodes": [
+                                {
+                                    "id": "__start__",
+                                    "name": "__start__",
+                                    "type": "__start__",
+                                    "subgraph": null,
+                                    "metadata": {}
+                                },
+                                {
+                                    "id": "model",
+                                    "name": "model",
+                                    "type": "model",
+                                    "subgraph": null,
+                                    "metadata": {
+                                        "model_name": "gpt-5.2-2025-12-11",
+                                        "temperature": 0.0,
+                                        "max_tokens": 64000
+                                    }
+                                },
+                                {
+                                    "id": "tools",
+                                    "name": "tools",
+                                    "type": "tool",
+                                    "subgraph": null,
+                                    "metadata": {
+                                        "tool_names": [
+                                            "shell",
+                                            "glob_search",
+                                            "grep_search",
+                                            "write_file",
+                                            "read_file"
+                                        ],
+                                        "tool_count": 5
+                                    }
+                                },
+                                {
+                                    "id": "ShellToolMiddleware.before_agent",
+                                    "name": "ShellToolMiddleware.before_agent",
+                                    "type": "node",
+                                    "subgraph": null,
+                                    "metadata": {}
+                                },
+                                {
+                                    "id": "ShellToolMiddleware.after_agent",
+                                    "name": "ShellToolMiddleware.after_agent",
+                                    "type": "node",
+                                    "subgraph": null,
+                                    "metadata": {}
+                                },
+                                {
+                                    "id": "__end__",
+                                    "name": "__end__",
+                                    "type": "__end__",
+                                    "subgraph": null,
+                                    "metadata": {}
+                                }
+                            ],
+                            "edges": [
+                                {
+                                    "source": "ShellToolMiddleware.before_agent",
+                                    "target": "model",
+                                    "label": null
+                                },
+                                {
+                                    "source": "__start__",
+                                    "target": "ShellToolMiddleware.before_agent",
+                                    "label": null
+                                },
+                                {
+                                    "source": "model",
+                                    "target": "ShellToolMiddleware.after_agent",
+                                    "label": null
+                                },
+                                {
+                                    "source": "model",
+                                    "target": "model",
+                                    "label": null
+                                },
+                                {
+                                    "source": "model",
+                                    "target": "tools",
+                                    "label": null
+                                },
+                                {
+                                    "source": "tools",
+                                    "target": "ShellToolMiddleware.after_agent",
+                                    "label": null
+                                },
+                                {
+                                    "source": "tools",
+                                    "target": "model",
+                                    "label": null
+                                },
+                                {
+                                    "source": "ShellToolMiddleware.after_agent",
+                                    "target": "__end__",
+                                    "label": null
+                                }
+                            ]
+                        },
+                        "metadata": {}
+                    },
+                    {
+                        "id": "download_files",
+                        "name": "download_files",
+                        "type": "node",
+                        "subgraph": null,
+                        "metadata": {}
+                    },
+                    {
+                        "id": "upload_files",
+                        "name": "upload_files",
+                        "type": "node",
+                        "subgraph": null,
+                        "metadata": {}
+                    },
+                    {
+                        "id": "__end__",
+                        "name": "__end__",
+                        "type": "__end__",
+                        "subgraph": null,
+                        "metadata": {}
+                    }
+                ],
+                "edges": [
+                    {
+                        "source": "__start__",
+                        "target": "download_files",
+                        "label": null
+                    },
+                    {
+                        "source": "download_files",
+                        "target": "run_agent",
+                        "label": null
+                    },
+                    {
+                        "source": "run_agent",
+                        "target": "upload_files",
+                        "label": null
+                    },
+                    {
+                        "source": "upload_files",
+                        "target": "__end__",
+                        "label": null
+                    }
+                ]
+            }
+        }
+    ]
+}
