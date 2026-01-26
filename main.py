@@ -182,48 +182,16 @@ that looks like this: "File /tmp/analysis_results.txt written successfully." and
     """,
 )
 
-def get_user_msg(file_1_name: str, file_2_name: str) -> str:
+def get_user_msg(file_1_name: str, file_2_name: str, user_prompt: str) -> str:
     file_1_name = os.path.basename(file_1_name).replace("/tmp/", "")
     file_2_name = os.path.basename(file_2_name).replace("/tmp/", "")
     print(file_1_name, file_2_name)
     return f"""
     There are two `.csv` files in the tmp directory named `{file_1_name}` and `{file_2_name}`.
 
-Your task is to compare these two files and produce a reconciliation report using the following rules:
+Your task is to compare these two files and produce a reconciliation report using the following rules from the user:
 
-## Matching Logic
-
-1. Treat **Resolved Item** and **Invoice Number** together as a composite key.
-2. Identify rows where the **Resolved Item** and **Invoice Number values match exactly** between the two files.
-
-## Column Comparison
-
-For each matching `(Resolved Item, Invoice Number)` pair:
-- Compare **all other columns in the row** between the two files.
-- **IMPORTANT**: IGNORE any column named Line Id or Header Id - or some similar variation. The line id and header id wil always be different, so we don't need to compare them.
-- Report **only the columns where the values differ**.
-
-## Missing Records Detection
-
-Additionally, identify and report:
-- Any `(Resolved Item, Invoice Number)` pairs that appear in `{file_1_name}` but do **not** appear in `{file_2_name}`.
-- Any `(Resolved Item, Invoice Number)` pairs that appear in `{file_2_name}` but do **not** appear in `{file_1_name}`.
-
-## Output Requirements
-
-Produce a structured report that includes:
-
-Matching Records With Differences
-- Resolved Item
-- Invoice Number
-- For each differing column:
-  - Column name
-  - Value from `{file_1_name}`
-  - Value from `{file_2_name}`
-
-Missing Records
-- `(Resolved Item, Invoice Number)` pairs missing from `{file_2_name}`
-- `(Resolved Item, Invoice Number)` pairs missing from `{file_1_name}`
+`{user_prompt}`
 
 ## Execution Guidance
 
@@ -237,15 +205,19 @@ Missing Records
 
 class GraphInput(BaseModel):
     bucket_name: str
+    bucket_folder: str
     file_1_name: str
     file_2_name: str
+    user_prompt: str
 
 class GraphState(BaseModel):
     bucket_name: str
     file_1_name: str  # Input file 1 path
     file_2_name: str  # Input file 2 path
+    user_prompt: str
     analysis_results_file_path: str | None = None  # Output file 1 path
     analysis_diff_file_path: str | None = None  # Output file 2 path
+    bucket_folder: str
 
 class GraphOutput(BaseModel):
     bucket_name: str
@@ -272,18 +244,18 @@ async def download_files(state: GraphInput) -> GraphState:
         name=state.bucket_name,
         blob_file_path=state.file_1_name,
         destination_path=destination_path_1,
-        folder_path="Shared/FINS"
+        folder_path=state.bucket_folder
     )
     file_2 = await uipath.buckets.download_async(
         name=state.bucket_name,
         blob_file_path=state.file_2_name,
         destination_path=destination_path_2,
-        folder_path="Shared/FINS"
+        folder_path=state.bucket_folder
     )
     print("*********************************************************")
     print(f"Downloaded files to {destination_path_1} and {destination_path_2}")
     print("*********************************************************")
-    return GraphState(bucket_name=state.bucket_name, file_1_name=destination_path_1, file_2_name=destination_path_2)
+    return GraphState(bucket_name=state.bucket_name, file_1_name=destination_path_1, file_2_name=destination_path_2, user_prompt=state.user_prompt, bucket_folder=state.bucket_folder)
 
 async def upload_files(state: GraphState) -> GraphOutput:
     if not state.analysis_diff_file_path or not state.analysis_results_file_path:
@@ -294,19 +266,19 @@ async def upload_files(state: GraphState) -> GraphOutput:
         content_type="text/csv",
         content=open(state.analysis_diff_file_path, "r").read(),
         blob_file_path="analysis_diff.csv",
-        folder_path="Shared/FINS"
+        folder_path=state.bucket_folder
     )
     file_2 = await uipath.buckets.upload_async(
         name=state.bucket_name,
         content_type="text/plain",
         content=open(state.analysis_results_file_path, "r").read(),
         blob_file_path="analysis_results.txt",
-        folder_path="Shared/FINS"
+        folder_path=state.bucket_folder
     )
     return GraphOutput(bucket_name=state.bucket_name, analysis_diff_file_path="analysis_diff.csv", analysis_results_file_path="analysis_results.txt", result_message=f"Files uploaded successfully. {file_1} {file_2}")
 
 async def run_agent(state: GraphState) -> GraphState:
-    messages = {"messages": [{"role": "user", "content": get_user_msg(state.file_1_name, state.file_2_name)}]}
+    messages = {"messages": [{"role": "user", "content": get_user_msg(state.file_1_name, state.file_2_name, state.user_prompt)}]}
     output = await agent.ainvoke(
         messages,
         durability="exit"
@@ -365,6 +337,8 @@ async def run_agent(state: GraphState) -> GraphState:
         bucket_name=state.bucket_name,
         file_1_name=state.file_1_name,
         file_2_name=state.file_2_name,
+        user_prompt=state.user_prompt,
+        bucket_folder=state.bucket_folder,
         analysis_results_file_path=analysis_results_path,
         analysis_diff_file_path=analysis_diff_path
     )

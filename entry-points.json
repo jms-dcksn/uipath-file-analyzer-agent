@@ -4,7 +4,7 @@
     "entryPoints": [
         {
             "filePath": "agent",
-            "uniqueId": "4f494d1d-6873-4d40-a642-3d7d1e4b20ed",
+            "uniqueId": "f3ddba98-a2da-4ec5-aac7-2629c647cabe",
             "type": "agent",
             "input": {
                 "type": "object",
@@ -21,17 +21,27 @@
                         "title": "File 2 Name",
                         "type": "string"
                     },
+                    "user_prompt": {
+                        "title": "User Prompt",
+                        "type": "string"
+                    },
                     "analysis_results_file_path": {
                         "type": "string"
                     },
                     "analysis_diff_file_path": {
+                        "type": "string"
+                    },
+                    "bucket_folder": {
+                        "title": "Bucket Folder",
                         "type": "string"
                     }
                 },
                 "required": [
                     "bucket_name",
                     "file_1_name",
-                    "file_2_name"
+                    "file_2_name",
+                    "user_prompt",
+                    "bucket_folder"
                 ]
             },
             "output": {

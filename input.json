@@ -1,5 +1,7 @@
 {
     "bucket_name": "SheetAnalysis",
+    "bucket_folder": "AMER Presales/FINS",
     "file_1_name": "Lannett_analysis_detail_1A.csv",
-    "file_2_name": "Lannett_analysis_detail_1B.csv"
+    "file_2_name": "Lannett_analysis_detail_1B.csv",
+    "user_prompt": "## Matching Logic\\n1. Treat **Resolved Item** and **Invoice Number** together as a composite key.\\n2. Identify rows where the **Resolved Item** and **Invoice Number values match exactly** between the two files.\\n\\n## Column Comparison\\n\\nFor each matching `(Resolved Item, Invoice Number)` pair:\\n- Compare **all other columns in the row** between the two files.\\n- **IMPORTANT**: IGNORE any column named Line Id or Header Id - or some similar variation. The line id and header id wil always be different, so we don't need to compare them.\\n- Report **only the columns where the values differ**.\\n\\n## Missing Records Detection\\n\\nAdditionally, identify and report:\\n- Any `(Resolved Item, Invoice Number)` pairs that appear in `{file_1_name}` but do **not** appear in `{file_2_name}`.\\n- Any `(Resolved Item, Invoice Number)` pairs that appear in `{file_2_name}` but do **not** appear in `{file_1_name}`.\\n\\n## Output Requirements\\n\\nProduce a structured report that includes:\\n\\nMatching Records With Differences\\n- Resolved Item\\n- Invoice Number\\n- For each differing column:\\n  - Column name\\n  - Value from `{file_1_name}`\\n  - Value from `{file_2_name}`\\n\\nMissing Records\\n- `(Resolved Item, Invoice Number)` pairs missing from `{file_2_name}`\\n- `(Resolved Item, Invoice Number)` pairs missing from `{file_1_name}`"
 }

@@ -1,6 +1,6 @@
 [project]
 name = "file-analysis-agent"
-version = "0.0.2"
+version = "0.1.2"
 description = "file-analysis-agent"
 authors = [{ name = "James Dickson", email = "james.dickson@uipath.com" }]
 dependencies = [
